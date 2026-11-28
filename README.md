@@ -58,3 +58,15 @@ A belépés egy **helyi zár**, nem valódi fiókrendszer. A PIN-ek a telefonon,
 - Az ingyenes Supabase-projekt 7 nap inaktivitás után szünetelhet. Ilyenkor a Supabase felületén kell újraindítani. A gyerek telefonján az adatok megmaradnak.
 - Az ingyenes csomagon nincs automatikus mentés, ezért a szülői nézetben érdemes néha fájlba menteni a haladást.
 - Az egyszer sikeresen párosított gyerek eszköz a böngésző adatainak törlése után újra párosítást igényel.
+
+---
+
+# Olvasás (elsős tartalom)
+
+A `reading-data.js` fájl tartalmazza a tankönyvi olvasóanyagot és a mondatkiegészítés képeit. A fájlnak az index.html mellett kell lennie a repóban.
+
+- A tantárgyválasztóban az **📖 Olvasás** akkor jelenik meg, ha a szülői nézetben az osztály **1. vagy 2.**
+- **Szülői nézet → Olvasás: aktuális szint:** itt állítod be, hol tartotok a tankönyvben (45., 48., 50., 55., 57. oldal, vegyes szótagok, rövid szavak, kétszótagú szavak, mondatok), és a villanási időt (3, 5, 10 vagy 15 mp). A villanóolvasás ebből és a korábbi szintekből válogat.
+- Három gyakorlat: **Villanóolvasás** (a szülő vagy a gyerek a végén jelöli, hogy ment), **Szótagépítő**, **Mondatkiegészítés** képpel.
+- A mondatok és nevek kezdőbetűje kisbetűs és barna, a szótagok kötőjellel tagoltak, ahogy a tankönyvi feladatlapokon.
+- A szülői nézetben a Szülői kincs és az Osztály beállítás is itt van.
