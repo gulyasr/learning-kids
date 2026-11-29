@@ -366,7 +366,13 @@ let sf=false;
 let qt=0,hid=0,hts=0,fms=null,rid=``,pcode=``,pdata=null,sb=null,cm=``,cbusy=false;
 const uid=()=>crypto.randomUUID?crypto.randomUUID():`xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx`.replace(/[xy]/g,c=>{const r=Math.random()*16|0;return (c==`x`?r:r&3|8).toString(16)});
 document.addEventListener(`visibilitychange`,()=>{if(document.hidden)hts=Date.now();else if(hts){hid+=Date.now()-hts;hts=0}});
-const CFG=()=>{try{const l=JSON.parse(localStorage.getItem(`szl_cloud`));if(l&&l.url&&l.key)return l}catch(e){}const c=window.SZL_CLOUD;return c&&c.url&&c.key?c:null};
+const CFG=()=>{let l=null;try{l=JSON.parse(localStorage.getItem(`szl_cloud`))}catch(e){}if(!(l&&l.url&&l.key))l=window.SZL_CLOUD;if(!(l&&l.url&&l.key))return null;
+ let u=String(l.url).trim().replace(/^["']|["']$/g,``),k=String(l.key).trim().replace(/^["']|["']$/g,``);try{u=new URL(/^https?:\/\//.test(u)?u:`https://`+u).origin}catch(e){return null}return {url:u,key:k}};
+const host=()=>{const c=CFG();return c?new URL(c.url).host:`?`};
+const em=e=>{const m=(e&&e.message)||String(e);return /failed to fetch|load failed|networkerror|fetch failed/i.test(m)?`Nem érem el a felhőt (${host()}). Ellenőrizd: helyes-e a Project URL (https://valami.supabase.co alakú), nem szünetel-e a projekt, van-e internet, és nem blokkolja-e egy hirdetésblokkoló. A „Kapcsolat tesztelése” gomb segít.`:m};
+async function ctest(){const c=CFG();if(!c)return cmsg(`Nincs beállítva a Project URL és a kulcs.`);cmsg(`Teszt…`);const o=[`Cím: ${c.url}`,`Kulcs: ${c.key.slice(0,12)}… (${c.key.length} karakter)`];
+ for(const [n,pth] of [[`Auth`,`/auth/v1/health`],[`API`,`/rest/v1/`]]){try{const r=await fetch(c.url+pth,{headers:{apikey:c.key}});o.push(`${n}: HTTP ${r.status}`)}catch(e){o.push(`${n}: nem elérhető (${(e&&e.message)||e})`)}}
+ if(!/\.supabase\.co$/.test(host()))o.push(`Figyelem: a cím nem *.supabase.co alakú.`);cmsg(o.join(` · `))}
 const LK=()=>{try{return JSON.parse(localStorage.getItem(`szl_link`))}catch(e){return null}};
 const setLK=v=>{try{v?localStorage.setItem(`szl_link`,JSON.stringify(v)):localStorage.removeItem(`szl_link`)}catch(e){}};
 const LQ=()=>{try{return JSON.parse(localStorage.getItem(`szl_q`))||[]}catch(e){return[]}};
@@ -384,15 +390,15 @@ async function flush(){const L=LK();if(!L||L.role!=`child`||cbusy)return;const q
   const sent=new Set([...ev,...rd]);localStorage.setItem(`szl_q`,JSON.stringify(q.filter(x=>!sent.has(x))));
   const st=await c.from(`profile_state`).upsert({profile_id:L.profile,family_id:L.family,data:S,updated_at:new Date().toISOString()});if(st.error)throw st.error;
   localStorage.setItem(`szl_sync`,new Date().toISOString());cm=``;if(q.length>sent.size)setTimeout(flush,500)}
- catch(e){cm=`Szinkron hiba: ${e.message||e}`}cbusy=false}
+ catch(e){cm=`Szinkron hiba: ${em(e)}`}cbusy=false}
 async function pullWords(){const L=LK();if(!L)return;try{const c=await cli(),r=await c.from(`words`).select(`id,en,hu`);if(r.error)throw r.error;const ids=new Set(r.data.map(d=>d.id));
  r.data.forEach(d=>{const w=S.words.find(x=>x.cid==d.id)||S.words.find(x=>!x.cid&&x.en.toLowerCase()==d.en.toLowerCase());if(w){w.cid=d.id;w.en=d.en;w.hu=d.hu}else S.words.push({id:uid(),cid:d.id,en:d.en,hu:d.hu,h:[]})});
- S.words=S.words.filter(w=>!w.cid||ids.has(w.cid));save()}catch(e){cm=`Szinkron hiba: ${e.message||e}`}}
+ S.words=S.words.filter(w=>!w.cid||ids.has(w.cid));save()}catch(e){cm=`Szinkron hiba: ${em(e)}`}}
 async function pushWords(){const L=LK();if(!L||L.role!=`parent`)return;try{const c=await cli(),nw=S.words.filter(w=>!w.cid);
  if(nw.length){const r=await c.from(`words`).insert(nw.map(w=>({family_id:L.family,profile_id:L.profile,en:w.en,hu:w.hu}))).select(`id`);if(r.error)throw r.error;r.data.forEach((d,k)=>nw[k].cid=d.id)}
- if((S.wdel||[]).length){const r=await c.from(`words`).delete().in(`id`,S.wdel);if(r.error)throw r.error;S.wdel=[]}save()}catch(e){wmsg=`Felhő hiba: ${e.message||e}`;show()}}
+ if((S.wdel||[]).length){const r=await c.from(`words`).delete().in(`id`,S.wdel);if(r.error)throw r.error;S.wdel=[]}save()}catch(e){wmsg=`Felhő hiba: ${em(e)}`;show()}}
 async function syncNow(){cmsg(`Szinkron…`);await flush();await pullWords();cmsg(cm||`Kész.`);show()}
-async function restore(){try{const c=await cli(),r=await c.from(`profile_state`).select(`data`).eq(`profile_id`,LK().profile).maybeSingle();if(r.error)throw r.error;if(!r.data)return cmsg(`Nincs mentett állapot.`);S=Object.assign(S,r.data.data);save();cmsg(`Visszaállítva.`)}catch(e){cmsg(e.message||String(e))}}
+async function restore(){try{const c=await cli(),r=await c.from(`profile_state`).select(`data`).eq(`profile_id`,LK().profile).maybeSingle();if(r.error)throw r.error;if(!r.data)return cmsg(`Nincs mentett állapot.`);S=Object.assign(S,r.data.data);save();cmsg(`Visszaállítva.`)}catch(e){cmsg(em(e))}}
 async function cout(){try{const c=await cli();await c.auth.signOut()}catch(e){}setLK(null);try{localStorage.removeItem(`szl_q`)}catch(e){}role=null;pAuth=false;V=U()?`login`:`start`;show()}
 function saveCfg(){const u=gv(`cu`).trim().replace(/\/+$/,``),k=gv(`ck`).trim();if(!/^https:\/\//.test(u)||k.length<20)return cmsg(`Add meg az https:// kezdetű URL-t és a kulcsot.`);localStorage.setItem(`szl_cloud`,JSON.stringify({url:u,key:k}));sb=null;cm=`Mentve.`;show()}
 async function claim(){const code=gv(`pc`).replace(/\D/g,``),pe=document.getElementById(`pp`),pin=pe?pe.value:``;if(code.length!=8)return cmsg(`A kód 8 jegyű.`);if(!U()&&!/^\d{4}$/.test(pin))return cmsg(`Adj meg egy 4 jegyű szülői PIN-kódot is.`);cmsg(`Egy pillanat…`);
@@ -401,22 +407,22 @@ async function claim(){const code=gv(`pc`).replace(/\D/g,``),pe=document.getElem
   setLK({role:`child`,family:r.data.family_id,profile:r.data.profile_id,dev:uid()});
   if(!U()){const ps=salt(),cs=salt();localStorage.setItem(`szl_users`,JSON.stringify({parent:{s:ps,h:await hs(pin,ps)},child:{name:(pr.data&&pr.data.name)||`Gyerek`,s:cs,h:``}}));localStorage.removeItem(`szl_role`)}
   await pullWords();flush();cm=`Összekötve ✓`;V=pAuth?`cloud`:`login`;show()}
- catch(e){const m=e.message||String(e);cmsg(/invalid|expired/.test(m)?`Érvénytelen vagy lejárt kód.`:m)}}
+ catch(e){const m=em(e);cmsg(/invalid|expired/.test(m)?`Érvénytelen vagy lejárt kód.`:m)}}
 async function pauth(mode){const em=gv(`em`).trim(),pw=gv(`pw`);if(!em||pw.length<6)return cmsg(`Adj meg e-mail-címet és legalább 6 karakteres jelszót.`);cmsg(`Egy pillanat…`);
  try{const c=await cli();if(mode==`up`){const r=await c.auth.signUp({email:em,password:pw});if(r.error)throw r.error;if(!r.data.session)return cmsg(`Elküldtük a megerősítő e-mailt. Kattints a linkre, aztán lépj be itt.`)}
   else{const r=await c.auth.signInWithPassword({email:em,password:pw});if(r.error)throw r.error}
-  await pready()}catch(e){cmsg(e.message||String(e))}}
+  await pready()}catch(e){cmsg(em(e))}}
 async function pready(){const c=await cli(),u=(await c.auth.getUser()).data.user,m=(await c.from(`members`).select(`family_id,role,profile_id`).eq(`user_id`,u.id).maybeSingle()).data;
  if(!m){cm=``;V=`cfam`;return show()}
  const pr=(await c.from(`profiles`).select(`id,name`).order(`created_at`)).data||[],o=LK();
  setLK({role:`parent`,family:m.family_id,profile:(o&&o.profile)||(pr[0]&&pr[0].id),dev:(o&&o.dev)||uid()});role=`parent`;pAuth=true;V=`pdash`;pdata=null;cm=``;show()}
 async function mkFam(){const n=gv(`fn`).trim(),g=parseInt(gv(`fg`))||null;if(!n)return cmsg(`Add meg a gyerek nevét.`);
- try{const c=await cli(),r=await c.rpc(`create_family`,{fam_name:`Család`,child_name:n,child_grade:g});if(r.error)throw r.error;await pready()}catch(e){cmsg(e.message||String(e))}}
-async function mkCode(){try{const c=await cli(),r=await c.rpc(`create_pairing`,{p_profile:LK().profile});if(r.error)throw r.error;pcode=r.data;show()}catch(e){pcode=``;cm=e.message||String(e);show()}}
+ try{const c=await cli(),r=await c.rpc(`create_family`,{fam_name:`Család`,child_name:n,child_grade:g});if(r.error)throw r.error;await pready()}catch(e){cmsg(em(e))}}
+async function mkCode(){try{const c=await cli(),r=await c.rpc(`create_pairing`,{p_profile:LK().profile});if(r.error)throw r.error;pcode=r.data;show()}catch(e){pcode=``;cm=em(e);show()}}
 function selP(id){setLK({...LK(),profile:id});pdata=null;pcode=``;show()}
 async function loadDash(){const L=LK();try{const c=await cli(),since=new Date(Date.now()-30*864e5).toISOString(),
  [pf,ev,rd]=await Promise.all([c.from(`profiles`).select(`id,name,grade`).order(`created_at`),c.from(`events`).select(`ts,subject,skill,item,ok,tries,ms`).eq(`profile_id`,L.profile).gte(`ts`,since).order(`ts`,{ascending:false}).limit(5000),c.from(`rounds`).select(`ts,subject,n,correct,stars`).eq(`profile_id`,L.profile).order(`ts`,{ascending:false}).limit(5)]);
- if(ev.error)throw ev.error;pdata={pf:pf.data||[],ev:ev.data||[],rd:rd.data||[]}}catch(e){pdata={err:e.message||String(e)}}show()}
+ if(ev.error)throw ev.error;pdata={pf:pf.data||[],ev:ev.data||[],rd:rd.data||[]}}catch(e){pdata={err:em(e)}}show()}
 const cfgBlock=()=>CFG()?``:`<div class="c"><h2>Felhő beállítása</h2><p class="mu">Supabase Project URL és nyilvános kulcs.</p><input class="f" id="cu" type="text" placeholder="https://…supabase.co"><input class="f" id="ck" type="text" placeholder="Nyilvános kulcs"><button class="b s" onclick="saveCfg()">Mentés</button></div>`;
 function pdashView(){const L=LK();
  if(!pdata){loadDash();$.innerHTML=`<h1>Áttekintés</h1><p class="mu">Betöltés…</p>`;return}
@@ -441,11 +447,11 @@ function pdashView(){const L=LK();
  function sk(A){const ks=[...new Set(A.map(x=>x.skill))];return ks.length?ks.map(row).join(``):`<p class="mu">Még nincs adat erről a hétről.</p>`}}
 function cloudShow(){const msg=`<p id="cm" class="mu" style="color:var(--tp);min-height:20px">${esc(cm)}</p>`;
  if(V==`start`){$.innerHTML=`<h1>Üdv!</h1><p class="mu">Hogyan használod ezt az eszközt?</p><button class="b" onclick="V='cauth';show()">👪 Szülő vagyok (felhős fiók)</button><button class="b s" onclick="V='cpair';show()">🧒 Ez a gyerek eszköze (párosítás kóddal)</button><button class="b s" onclick="V='setup';show()">Csak ezen az eszközön, felhő nélkül</button>`;return}
- if(V==`cauth`){$.innerHTML=`<h1>Szülői belépés</h1>${cfgBlock()}<div class="c"><input class="f" id="em" type="email" placeholder="E-mail-cím" autocomplete="email"><input class="f" id="pw" type="password" placeholder="Jelszó (legalább 6 karakter)" autocomplete="current-password"></div>${msg}<button class="b" onclick="pauth('in')">Belépés</button><button class="b s" onclick="pauth('up')">Új fiók létrehozása</button><button class="l" onclick="V='start';show()">Vissza</button>`;return}
+ if(V==`cauth`){$.innerHTML=`<h1>Szülői belépés</h1>${cfgBlock()}<div class="c"><input class="f" id="em" type="email" placeholder="E-mail-cím" autocomplete="email"><input class="f" id="pw" type="password" placeholder="Jelszó (legalább 6 karakter)" autocomplete="current-password"></div>${msg}<button class="b" onclick="pauth('in')">Belépés</button><button class="b s" onclick="pauth('up')">Új fiók létrehozása</button><button class="l" onclick="ctest()">🔍 Kapcsolat tesztelése</button><button class="l" onclick="V='start';show()">Vissza</button>`;return}
  if(V==`cfam`){$.innerHTML=`<h1>Család létrehozása</h1><p class="mu">Az első gyerekprofil adatai.</p><div class="c"><input class="f" id="fn" type="text" placeholder="Gyerek neve"><input class="f" id="fg" type="text" inputmode="numeric" placeholder="Osztály (pl. 4)"></div>${msg}<button class="b" onclick="mkFam()">Létrehozás</button>`;return}
  if(V==`pdash`){pdashView();return}
  const L=LK(),qn=LQ().length,sy=localStorage.getItem(`szl_sync`);
- $.innerHTML=`<h1>☁️ Felhő</h1>${cfgBlock()}${L?`<div class="c"><div class="row"><b>Összekötve ✓</b><span>${L.role==`child`?`gyerek eszköz`:`szülő`}</span></div><p class="mu" style="margin:6px 0 0">Utolsó szinkron: ${sy?new Date(sy).toLocaleString(`hu-HU`):`még nem volt`}. Várakozó adat: ${qn}.</p></div>${msg}<button class="b" onclick="syncNow()">Szinkron most</button>${L.role==`child`?`<button class="b s" onclick="restore()">Visszaállítás a felhőből</button>`:``}<button class="b s" onclick="cout()">Kapcsolat bontása</button>`:`<div class="c"><h2>Párosítás kóddal</h2><p class="mu">A szülő telefonján kérj kódot (Áttekintés → Gyerek eszköz párosítása), és írd be ide.</p><input class="f" id="pc" type="text" inputmode="numeric" maxlength="8" placeholder="8 jegyű kód">${U()?``:`<input class="f" id="pp" type="password" inputmode="numeric" maxlength="4" placeholder="Új szülői PIN (4 jegy)">`}</div>${msg}<button class="b" onclick="claim()">Párosítás</button>`}<button class="l" onclick="V='${V==`cpair`?`start`:`parent`}';show()">Vissza</button>`}
+ $.innerHTML=`<h1>☁️ Felhő</h1>${cfgBlock()}${L?`<div class="c"><div class="row"><b>Összekötve ✓</b><span>${L.role==`child`?`gyerek eszköz`:`szülő`}</span></div><p class="mu" style="margin:6px 0 0">Utolsó szinkron: ${sy?new Date(sy).toLocaleString(`hu-HU`):`még nem volt`}. Várakozó adat: ${qn}.</p></div>${msg}<button class="b" onclick="syncNow()">Szinkron most</button>${L.role==`child`?`<button class="b s" onclick="restore()">Visszaállítás a felhőből</button>`:``}<button class="b s" onclick="cout()">Kapcsolat bontása</button>`:`<div class="c"><h2>Párosítás kóddal</h2><p class="mu">A szülő telefonján kérj kódot (Áttekintés → Gyerek eszköz párosítása), és írd be ide.</p><input class="f" id="pc" type="text" inputmode="numeric" maxlength="8" placeholder="8 jegyű kód">${U()?``:`<input class="f" id="pp" type="password" inputmode="numeric" maxlength="4" placeholder="Új szülői PIN (4 jegy)">`}</div>${msg}<button class="b" onclick="claim()">Párosítás</button>`}<button class="l" onclick="ctest()">🔍 Kapcsolat tesztelése</button><button class="l" onclick="V='${V==`cpair`?`start`:`parent`}';show()">Vissza</button>`}
 function cloudBoot(){const L=LK();if(L&&L.role==`child`)setTimeout(async()=>{await flush();await pullWords();if(V==`home`)show()},1200)}
 boot();cloudBoot();
 if(`serviceWorker` in navigator)addEventListener(`load`,()=>navigator.serviceWorker.register(`sw.js`).catch(()=>{}));
