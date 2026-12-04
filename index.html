@@ -59,7 +59,7 @@ textarea.f{width:100%;font:inherit;font-size:16px;padding:10px;border-radius:12p
 .fcard{min-height:180px;display:grid;place-items:center;text-align:center;font-weight:800;font-size:clamp(56px,16vw,100px);line-height:1.15;overflow-wrap:anywhere}.fcard.long{font-size:clamp(34px,9vw,58px)}
 .tbar{height:8px;border-radius:5px;background:var(--ac2);overflow:hidden;margin:0 0 10px}.tbar i{display:block;height:100%;background:var(--ac);transform-origin:left;animation:tb var(--d) linear forwards}.tbar.pz i{animation-play-state:paused}@keyframes tb{from{transform:scaleX(1)}to{transform:scaleX(0)}}
 .frow{display:flex;gap:6px;margin:0 0 8px}.frow .b{margin:0;min-height:50px;font-size:20px;flex:1;padding:0 4px}
-@media (prefers-reduced-motion:reduce){.tbar i{animation:none}}</style></head><body><main id="app"></main>
+@media (prefers-reduced-motion:reduce){.tbar i{animation:none}}.vis{text-align:center;font-size:30px;line-height:1.2;letter-spacing:2px;margin:0 0 6px;word-break:break-word}.hs{width:180px;margin:0 auto 6px}.rf{height:58px;background:var(--ac);color:var(--acx);clip-path:polygon(50% 0,100% 100%,0 100%);display:flex;align-items:flex-end;justify-content:center;font-size:28px;font-weight:800;padding-bottom:4px}.rm{display:flex;border:3px solid var(--ac);border-top:0;border-radius:0 0 10px 10px;overflow:hidden}.rm span{flex:1;text-align:center;font-size:30px;font-weight:800;padding:6px 0}.rm span+span{border-left:3px solid var(--ac)}</style></head><body><main id="app"></main>
 <script>
 const r=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[r(0,a.length-1)];
 const mh=(a,b)=>{if(a==10||b==10)return `Tízzel szorozni könnyű: a szám mögé írj egy nullát.`;
@@ -183,8 +183,8 @@ function startFree(id){diag=false;Q=[];add(SK.find(s=>s.id==id),RN());go()}const
 const today=()=>new Date().toLocaleDateString(`sv`);
 const streak=()=>{const set=new Set(S.days);let d=new Date();if(!set.has(d.toLocaleDateString(`sv`)))d.setDate(d.getDate()-1);let n=0;while(set.has(d.toLocaleDateString(`sv`))){n++;d.setDate(d.getDate()-1)}return n};
 let V=`home`,Q=[],i=0,tr=0,diag=false,got=0,fb=``,hint=``,locked=false,rs=false,sp=0,cb=0,p0=0,ft=``,$=document.getElementById(`app`);
-const add=(sk,n)=>{let c=0,g=0;while(c<n&&g<200){g++;const x=sk.g();if(Q.some(y=>y.q==x.q))continue;x.s=sk.id;Q.push(x);c++}};
-function startDiag(){diag=true;Q=[];gS().filter(s=>s.core).forEach(s=>add(s,2));Q.sort(()=>Math.random()-.5);go()}
+const add=(sk,n)=>{let c=0,g=0;while(c<n&&g<200){g++;const x=sk.g();if(Q.some(y=>y.q==x.q&&(y.vis||``)==(x.vis||``)))continue;x.s=sk.id;Q.push(x);c++}};
+function startDiag(){diag=true;Q=[];gS().filter(s=>s.core).forEach(s=>add(s,S.grade<=2?1:2));Q.sort(()=>Math.random()-.5);go()}
 function startPractice(){diag=false;Q=[];const has=s=>(S.hist[s.id]||[]).length>0,pool=gS().filter(s=>s.core||has(s)),o=pool.slice().sort((a,b)=>mean(a.id)-mean(b.id)),ex=gS().filter(s=>!s.core).sort((a,b)=>(S.hist[a.id]||[]).length-(S.hist[b.id]||[]).length)[0],st=pool.filter(has).sort((a,b)=>mean(b.id)-mean(a.id))[0]||o[o.length-1];const sm=S.grade<=2;add(st,sm?1:2);add(o[0],sm?3:4);if(ex&&ex!==o[0]&&ex!==st)add(ex,sm?1:2);else add(o[0],sm?1:2);go()}
 function go(){fr=0;ans=``;rid=uid();qt=Date.now();hid=0;i=0;tr=0;got=0;sp=0;cb=0;p0=S.pts;fb=``;hint=``;locked=false;V=`quiz`;show()}
 function rec(c,v){const h=(S.hist[c.s]||[]);h.push(v);S.hist[c.s]=h.slice(-10);if(c.w){const w=S.words.find(x=>x.id==c.w);if(w)w.h=(w.h||[]).concat(v).slice(-6)}evt(c,v);save()}
@@ -205,7 +205,7 @@ function show(){if(authView())return;if(V==`home`&&role==`child`&&!subj)V=`subj`
   <button class="l" onclick="subj=null;V='subj';show()">Tantárgyváltás</button><div class="row"><button class="l" onclick="askParent()">Szülői nézet</button><button class="l" onclick="S.mute=!S.mute;save();show()">${S.mute?`🔇 Hang: ki`:`🔊 Hang: be`}</button><button class="l" onclick="logout()">Kilépés</button></div>`}
  else if(V==`quiz`){const c=Q[i];
   $.innerHTML=`<div class="dots">${Q.map((_,k)=>`<i class="${k<i?`d`:``}"></i>`).join(``)}</div>
-  ${combo()}<div class="c">${c.img?`<img class="qimg" alt="" src="${c.img}">`:``}<div class="q${c.big?` rd`:c.q.length>14?` t`:``}">${c.q}${c.q.length>14||c.o||c.q.includes(`?`)?``:` = ?`}</div></div>
+  ${combo()}<div class="c">${c.img?`<img class="qimg" alt="" src="${c.img}">`:``}${c.vis?`<div class="vis">${c.vis}</div>`:``}<div class="q${c.big==1?` rd`:c.q.length>14?` t`:``}">${c.q}${c.q.length>14||c.o||c.q.includes(`?`)?``:` = ?`}</div></div>
   <div class="fbw">${fb==`ok`?`<div class="fb ok">${ft}</div>`:fb==`tp`?`<div class="fb tp"><b>Majdnem!</b> Egy tipp: ${hint}<br>Próbáld újra.</div>`:fb==`ans`?`<div class="fb tp">A válasz: <b>${c.o?esc(c.o[c.a]):c.a}</b>. Semmi baj, megyünk tovább!</div>`:``}</div>
   ${c.o?`${c.say?`<button class="b s" onclick="say(Q[i].say,Q[i].sl)">🔊 Meghallgatom</button>`:``}<div class="opts${c.big?` big`:``}">${c.o.map((t,k)=>`<button class="b s" onclick="opt(${k})">${esc(t)}</button>`).join(``)}</div>`:`<div class="ans" id="ans">${ans||`&nbsp;`}</div>
   <div class="kp">${[1,2,3,4,5,6,7,8,9,`⌫`,0,`✓`].map(k=>`<button class="b ${k==`✓`?``:`s`}" onclick="key('${k}')" aria-label="${k==`⌫`?`Törlés`:k==`✓`?`Kész`:k}">${k}</button>`).join(``)}</div>`}
@@ -221,7 +221,7 @@ function show(){if(authView())return;if(V==`home`&&role==`child`&&!subj)V=`subj`
   $.innerHTML=`<h1>Szülői nézet</h1><p class="mu">Az utolsó 10 válasz alapján, készségenként.</p>
   <div class="c">${gS().filter(s=>s.core||(S.hist[s.id]||[]).length).map(s=>{const n=(S.hist[s.id]||[]).length;return `<div class="row"><span>${s.n}${mast(s.id)?` ⭐ mester`:``}</span><b>${n?Math.round(mean(s.id)*100)+`%`:`még nincs adat`}</b></div><div class="bar"><i style="width:${Math.round(mean(s.id)*100)}%"></i></div>`}).join(``)}</div>
   <div class="c"><h2>Még bizonytalan tények</h2>${m.length?m.map(e=>`<div class="row"><span>${esc(e[0])}</span><b>${e[1]}×</b></div>`).join(``):`<p class="mu">Egyelőre nincs ilyen.</p>`}</div>
-  <div class="c"><div class="row"><span>Angol szókincs (${S.words.length} szó)</span><b>${(S.hist.en||[]).length?Math.round(mean(`en`)*100)+`%`:`még nincs adat`}</b></div><div class="bar"><i style="width:${Math.round(mean(`en`)*100)}%"></i></div></div><div class="c"><h2>Osztály</h2><div class="kp" style="grid-template-columns:repeat(4,1fr)">${[1,2,3,4].map(g=>`<button class="b ${S.grade==g?``:`s`}" onclick="S.grade=${g};save();show()">${g}.</button>`).join(``)}</div><p class="mu" style="margin:0">1-2. osztály: rövidebb kör (5 feladat), rövidebb fejezetek és kisebb számok. 3-4. osztály: 8 feladat, hosszabb fejezetek.</p></div>
+  <div class="c"><div class="row"><span>Angol szókincs (${S.words.length} szó)</span><b>${(S.hist.en||[]).length?Math.round(mean(`en`)*100)+`%`:`még nincs adat`}</b></div><div class="bar"><i style="width:${Math.round(mean(`en`)*100)}%"></i></div></div><div class="c"><h2>Osztály</h2><div class="kp" style="grid-template-columns:repeat(4,1fr)">${[1,2,3,4].map(g=>`<button class="b ${S.grade==g?``:`s`}" onclick="S.grade=${g};save();show()">${g}.</button>`).join(``)}</div><p class="mu" style="margin:0">1. osztály: 10-es számkör (páros-páratlan, bontás, összeadás-kivonás 10-ig). 2. osztály: 20-as számkör. Mindkettőnél rövidebb kör (5 feladat) és rövidebb fejezetek. 3-4. osztály: 8 feladat, hosszabb fejezetek.</p></div>
   ${window.RD?`<div class="c"><h2>Olvasás: aktuális szint</h2><p class="mu">Ahol a tankönyvben tartotok. A villanóolvasás ebből és a korábbi szintekből válogat.</p>${RD.levels.map((l,k)=>`<button class="b ${(S.rl||0)==k?``:`s`}" onclick="S.rl=${k};save();show()">${k+1}. ${l.n}</button>`).join(``)}<p class="mu" style="margin:0">Villanási idő: ${[3,5,10,15].map(t=>`<button class="l" onclick="S.fsec=${t};save();show()">${S.fsec==t?`<b>${t} mp</b>`:`${t} mp`}</button>`).join(` `)}</p></div>`:``}
   <div class="c"><h2>Szülői kincs</h2><p class="mu">Ez jelenik meg a gyereknek, amikor befejez egy évadot (pl. közös fagyizás).</p><input class="f" id="prw" type="text" value="${esc(S.preward||``)}" placeholder="pl. Közös fagyizás 🍦"><button class="b s" onclick="S.preward=gv('prw').trim();save();alert('Mentve.')">Mentés</button></div>
   <button class="b s" onclick="V='words';show()">Angol szavak kezelése</button><button class="b s" onclick="V='cloud';show()">☁️ Felhő (szinkron, párosítás)</button>
@@ -318,12 +318,37 @@ en:{n:`Világutazó`,ch:[
 {n:`Sydney`,c:`#e08a1e`,L:[`🛬`,`🦘`,`🏄`,`🐨`,`🌊`,`🦈`,`⛵`,`🎶`,`🌅`,`🏆`],i:`Sydney a kenguruk és a hullámok földje. Fel a hullámlovaglódeszkára!`,ep:[`Egy kenguru ugrándozott a dínó mellett a parton.`,`A dínó felmászott a deszkára, és a hullámon lovagolt.`,`Egy koala kapaszkodott az eukaliptuszba, és integetett.`,`A kikötőben vitorlások ringtak a naplementében.`,`A zenekar a strandon játszott, és a dínó táncra perdült.`],f:`Harmadik pecsét: Sydney! Következik Kanada!`},
 {n:`Kanada`,c:`#b03a2e`,L:[`🛬`,`🍁`,`🚂`,`🏒`,`🏞️`,`🐻`,`🍯`,`🦌`,`🗼`,`💎`],i:`Kanadában a juharlevelek és a tavak várnak. Hideg is lehet, vigyázz!`,ep:[`A dínó juharleveleket gyűjtött az ösvényen.`,`A vonat átzakatolt a hegyek között.`,`Egy jégkorongmeccsen a dínó szurkolt a legjobban.`,`Egy barna medve mézet kínált a tó partján.`,`Az őz egy nagy toronyhoz vezette a dínót.`],f:`Negyedik pecsét: Kanada! Az utolsó állomás Írország!`},
 {n:`Írország`,c:`#1e8449`,L:[`🛬`,`☘️`,`🍀`,`🐑`,`🎻`,`🏰`,`🌈`,`🧙`,`🪙`,`🏆`],i:`Írországban zöld dombok és vidám dallamok várnak. Az utolsó állomás!`,ep:[`A dínó zöld dombokon sétált, és négylevelű lóherét talált.`,`Egy bárány követte, és vidáman bégetett.`,`Egy utcazenész hegedült, a dínó pedig táncra perdült.`,`Egy szivárvány hidat vetett a völgy fölé.`,`Egy manó az aranyérmék felé mutatott.`],f:`Az utolsó pecsét: Írország! A világutazó dínó hazatért, tele új szavakkal!`}]}};
-const gS=()=>SK.filter(s=>S.grade<=2?s.y:!s.y),WN=()=>S.grade<=2?18:30,MN=()=>WN()/6,RN=()=>S.grade<=2?5:8;
+const gS=()=>SK.filter(s=>s.y?(S.grade<=2&&s.y.includes(S.grade)):S.grade>=3),WN=()=>S.grade<=2?18:30,MN=()=>WN()/6,RN=()=>S.grade<=2?5:8;
 const chap=n=>{const st=STORY[SJ()],ci=Math.floor(n/WN());return {...st.ch[ci%5],ci,sn:st.n,se:Math.floor(ci/5)+1}};
-SK.push({id:`g1`,n:`Összeadás 20-ig`,y:1,core:1,g:()=>{const a=r(1,19),b=r(1,20-a);return {q:`${a} + ${b}`,a:a+b,h:a<10&&a+b>10?`Egészítsd ki tízre: ${a} + ${10-a} = 10, utána add hozzá a maradékot (${b-(10-a)}).`:`Számolj tovább ${a}-tól, ${b} lépést.`}}},
-{id:`g2`,n:`Kivonás 20-ig`,y:1,core:1,g:()=>{const a=r(5,20),b=r(1,a-1);return {q:`${a} − ${b}`,a:a-b,h:`Gondold: ${b} + ? = ${a}. Vagy számolj vissza ${a}-tól ${b} lépést.`}}},
-{id:`g3`,n:`Tízes barátok`,y:1,core:1,g:()=>{const n=r(1,9);return {q:`${n} + ? = 10`,a:10-n,h:`Az ujjaidon: ${n} ujj fel, hány kell még a tízhez?`}}},
-{id:`g4`,n:`Szorzás: 2, 5, 10`,y:1,core:1,g:()=>mq(pick([2,5,10]),r(2,10))});
+SK.push({id:`g1`,n:`Összeadás 20-ig`,y:[2],core:1,g:()=>{const a=r(1,19),b=r(1,20-a);return {q:`${a} + ${b}`,a:a+b,h:a<10&&a+b>10?`Egészítsd ki tízre: ${a} + ${10-a} = 10, utána add hozzá a maradékot (${b-(10-a)}).`:`Számolj tovább ${a}-tól, ${b} lépést.`}}},
+{id:`g2`,n:`Kivonás 20-ig`,y:[2],core:1,g:()=>{const a=r(5,20),b=r(1,a-1);return {q:`${a} − ${b}`,a:a-b,h:`Gondold: ${b} + ? = ${a}. Vagy számolj vissza ${a}-tól ${b} lépést.`}}},
+{id:`g3`,n:`Tízes barátok`,y:[1,2],core:1,g:()=>{const n=r(1,9),o=opN(10-n,0,10);return {q:`${n} + ? = 10`,vis:dtt(n,10-n),big:1,o,a:o.indexOf(String(10-n)),h:`Az ujjaidon: ${n} ujj fel, hány kell még a tízhez?`,...huSay(`${n} meg hány lesz tíz?`)}}},
+{id:`g4`,n:`Szorzás: 2, 5, 10`,y:[2],core:1,g:()=>mq(pick([2,5,10]),r(2,10))});
+const emj=(n,e)=>e.repeat(n),prs=(n,e)=>{const a=[];for(let k=0;k<n;k+=2)a.push(e.repeat(Math.min(2,n-k)));return a.join(`&nbsp;&nbsp;&nbsp;`)},dtt=(a,b)=>`<span style="color:var(--ac)">${`●`.repeat(a)}</span>${`○`.repeat(b)}`;
+const opN=(c,lo,hi)=>{const t=new Set([c]);let g=0;while(t.size<3&&g++<50){const v=c+pick([-2,-1,1,2]);if(v>=lo&&v<=hi)t.add(v)}return shuf([...t]).map(String)};
+const huSay=t=>({say:t.replace(/<[^>]+>/g,``),sl:`hu-HU`});
+SK.push({id:`b1`,n:`Páros vagy páratlan?`,y:[1,2],core:1,g:()=>{const n=r(1,10),ev=n%2==0,E=pick([`🍎`,`🐸`,`🧦`,`🎈`,`⭐`,`🍪`]),v=pick([1,1,2,3,4,5]),po=[`páros`,`páratlan`],a=ev?0:1,
+  h=`Állítsd párba őket: <span style="font-size:22px">${prs(n,E)}</span> ${ev?`Mindenkinek jut pár, ezért páros.`:`Egy magára maradt, ezért páratlan.`}`,k=`páros-páratlan ${n}`;
+ if(v==1)return {q:`Páros vagy páratlan?`,vis:emj(n,E),big:1,o:po,a,h,k,...huSay(`Páros vagy páratlan?`)};
+ if(v==2)return {q:`Páros vagy páratlan: ${n}?`,big:1,o:po,a,h,k,...huSay(`Páros vagy páratlan: ${n}?`)};
+ if(v==3)return {q:`A dínók párban táncolnak. Mindenkinek jut táncpartner?`,vis:emj(n,`🦖`),big:2,o:[`igen`,`nem`],a,h,k,...huSay(`A dínók párban táncolnak. Mindenkinek jut táncpartner?`)};
+ if(v==5)return {q:`Két gyerek egyformán szétosztja az almákat. Marad egy?`,vis:emj(n,`🍎`),big:2,o:[`nem marad`,`marad egy`],a,h,k,...huSay(`Két gyerek egyformán szétosztja az almákat. Marad egy?`)};
+ const ae=r(0,1)==1,pool=[1,2,3,4,5,6,7,8,9,10],t=pick(pool.filter(x=>(x%2==0)==ae)),o=shuf([t,...shuf(pool.filter(x=>(x%2==0)!=ae)).slice(0,2)]).map(String),q=ae?`Melyik szám páros?`:`Melyik szám páratlan?`;
+ return {q,big:1,o,a:o.indexOf(String(t)),h:`Állítsd párba a számokat: ${o.map(x=>`${x}: ${prs(+x,`•`)}`).join(`  |  `)}. A páros szám mindig párba áll.`,k:`melyik ${ae?`páros`:`páratlan`} ${t}`,...huSay(q)}}},
+{id:`b2`,n:`Számház (bontás)`,y:[1,2],core:1,g:()=>{const T=r(2,10),kp=r(1,T-1),ms=T-kp,sw=r(0,1),o=opN(ms,0,10);
+ return {q:`Melyik szám hiányzik a házból?`,vis:`<div class="hs"><div class="rf">${T}</div><div class="rm"><span>${sw?`?`:kp}</span><span>${sw?kp:`?`}</span></div></div>`,big:1,o,a:o.indexOf(String(ms)),h:`${T} pont: ${dtt(kp,ms)} A kitöltött rész ${kp}. Hány üres maradt?`,k:`${T}=${kp}+?`,...huSay(`Melyik szám hiányzik a házból?`)}}},
+{id:`b3`,n:`Melyik a bontása?`,y:[1,2],core:1,g:()=>{
+ if(Math.random()<.3){const T=pick([4,6,8,10]),h=T/2,c=[...new Set([`${h} + ${h}`,`${h-1} + ${h+1}`,`1 + ${T-1}`,`0 + ${T}`])],o=shuf([c[0],...shuf(c.slice(1)).slice(0,2)]);
+  return {q:`A szám: ${T}. Melyik bontás két egyenlő rész?`,big:2,o,a:o.indexOf(c[0]),h:`Két egyenlő rész: ugyanannyi van mindkét oldalon. ${dtt(h,0)}${dtt(h,0)}`,k:`egyenlő bontás ${T}`,...huSay(`A szám: ${T}. Melyik bontás két egyenlő rész?`)}}
+ const T=r(3,10),ss=opN(T,2,10).map(Number),ex=ss.map(x=>{const p=r(1,x-1);return {t:`${p} + ${x-p}`,s:x}});
+ return {q:`A szám: ${T}. Melyik a bontása?`,vis:emj(T,`●`),big:1,o:ex.map(x=>x.t),a:ex.findIndex(x=>x.s==T),h:`Add össze a két számot mindegyiknél: melyiknek az összege ${T}?`,k:`bontás ${T}`,...huSay(`A szám: ${T}. Melyik a bontása?`)}}},
+{id:`b4`,n:`Mese-bontás`,y:[1,2],core:1,g:()=>{const T=r(3,10),p=r(1,T-1),w=r(0,1),ans=w?T-p:T-p,o=opN(ans,0,10),
+  q=w?`A kosárban ${T} alma van. Ebből ${p} darab piros, a többi zöld. Hány zöld alma van?`:`A zsákban ${T} labda volt. ${p} darab kigurult. Hány labda maradt?`;
+ return {q,vis:emj(T,w?`🍎`:`⚽`),big:2,o,a:o.indexOf(String(ans)),h:`${T} darab van: ${dtt(p,T-p)} Ebből ${p} a megadott, hány üres maradt?`,k:`mese ${T}-${p}`,...huSay(q)}}},
+{id:`b5`,n:`Összeadás 10-ig`,y:[1],core:1,g:()=>{const a=r(1,9),b=r(1,10-a),c=a+b,o=opN(c,1,10);
+ return {q:`${a} + ${b}`,vis:`${emj(a,`🔵`)} ${emj(b,`🟡`)}`,big:1,o,a:o.indexOf(String(c)),h:`Számolj tovább ${a}-tól, ${b} lépést. Vagy számold meg a pöttyöket együtt.`,k:`${a}+${b}`,...huSay(`${a} meg ${b}`)}}},
+{id:`b6`,n:`Kivonás 10-ig`,y:[1],core:1,g:()=>{const a=r(2,10),b=r(1,a-1),c=a-b,o=opN(c,0,10);
+ return {q:`${a} − ${b}`,vis:`${emj(a-b,`🔵`)}${emj(b,`⚪`)}`,big:1,o,a:o.indexOf(String(c)),h:`Gondold: ${b} + ? = ${a}. A fehér pöttyöket vedd el, a kéket számold meg.`,k:`${a}-${b}`,...huSay(`${a} mínusz ${b}`)}}});
 let fr=0,fl=null,ftm=null;
 const SJ=()=>subj==`en`||subj==`read`?subj:`math`;
 STORY.read={n:`Olvasó erdő`,ch:[

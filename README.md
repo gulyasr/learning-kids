@@ -70,3 +70,18 @@ A `reading-data.js` fájl tartalmazza a tankönyvi olvasóanyagot és a mondatki
 - Három gyakorlat: **Villanóolvasás** (a szülő vagy a gyerek a végén jelöli, hogy ment), **Szótagépítő**, **Mondatkiegészítés** képpel.
 - A mondatok és nevek kezdőbetűje kisbetűs és barna, a szótagok kötőjellel tagoltak, ahogy a tankönyvi feladatlapokon.
 - A szülői nézetben a Szülői kincs és az Osztály beállítás is itt van.
+
+---
+
+# Elsős matek (10-es számkör)
+
+Szülői nézet → **Osztály → 1.** Ekkor a matek ezeket a készségeket adja (szorzás és 10-nél nagyobb számok nélkül):
+- **Páros vagy páratlan?** (párosítás képpel, „táncparkett", „melyik szám páros?", szétosztás)
+- **Számház (bontás):** a tetőn a szám, az egyik szobából hiányzik a rész
+- **Melyik a bontása?** (és a két egyenlő részre bontás)
+- **Mese-bontás:** rövid történetek (kosár, zsák), pöttyös segítséggel
+- **Összeadás és kivonás 10-ig**
+- **Tízes barátok**
+
+A 2. osztály a 20-as számkört és a szorzás 2, 5, 10-es tábláit kapja, a bontásos feladatokkal együtt. A 3-4. osztály tartalma változatlan.
+Minden feladatnál van 🔊 gomb, ami felolvassa a kérdést.
